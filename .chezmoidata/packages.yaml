@@ -1,0 +1,8 @@
+# Shared data available in any .tmpl file via {{ .packages.* }}
+packages:
+  darwin:
+    brews:
+      - stow            # not strictly needed with chezmoi, but handy
+    casks:
+      - ghostty
+      - font-jetbrains-mono-nerd-font
