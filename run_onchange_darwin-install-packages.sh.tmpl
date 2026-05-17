@@ -1,24 +1,23 @@
 #!/usr/bin/env bash
-# Reruns only when this file's hash changes (chezmoi `run_onchange_` prefix).
-# Add or remove packages by editing .chezmoidata/packages.yaml — the change in
-# rendered output will make chezmoi re-run this script.
+# Idempotent Homebrew bootstrap. Skips silently if brew isn't available
+# (e.g. corporate Macs without admin rights).
 
 set -euo pipefail
 
 if ! command -v brew >/dev/null 2>&1; then
-    echo "Installing Homebrew..."
-    NONINTERACTIVE=1 /bin/bash -c \
-        "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    echo "Homebrew not found — skipping package installation."
+    echo "Install it manually later if you want: https://brew.sh"
+    exit 0
 fi
 
 echo "Updating Homebrew..."
-brew update
+brew update || true
 
 {{ range .packages.darwin.brews -}}
-brew install {{ . | quote }}
+brew list {{ . | quote }} >/dev/null 2>&1 || brew install {{ . | quote }}
 {{ end }}
 {{ range .packages.darwin.casks -}}
-brew install --cask {{ . | quote }}
+brew list --cask {{ . | quote }} >/dev/null 2>&1 || brew install --cask {{ . | quote }}
 {{ end }}
 
 echo "Done."
